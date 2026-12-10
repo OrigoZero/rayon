@@ -1,4 +1,5 @@
 use crate::job::{JobFifo, JobRef, StackJob};
+use crate::job_observer;
 use crate::latch::{AsCoreLatch, CoreLatch, Latch, LatchRef, LockLatch, OnceLatch, SpinLatch};
 use crate::sleep::Sleep;
 use crate::sync::Mutex;
@@ -861,9 +862,18 @@ impl WorkerThread {
         }
     }
 
+    /// Runs `job`, between the installed job observer's `begin` and `end`.
+    /// Every job a worker takes from a deque or the injector runs here.
     #[inline]
     pub(super) unsafe fn execute(&self, job: JobRef) {
-        job.execute();
+        match job_observer::current() {
+            None => job.execute(),
+            Some(observer) => {
+                let begun = (observer.begin)();
+                job.execute();
+                (observer.end)(begun);
+            }
+        }
     }
 
     /// Try to steal a single job and return it.
