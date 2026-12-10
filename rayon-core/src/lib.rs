@@ -73,6 +73,7 @@ mod private;
 
 mod broadcast;
 mod job;
+mod job_observer;
 mod join;
 mod latch;
 mod registry;
@@ -86,6 +87,7 @@ mod compile_fail;
 mod test;
 
 pub use self::broadcast::{broadcast, spawn_broadcast, BroadcastContext};
+pub use self::job_observer::{set_job_observer, JobObserver};
 pub use self::join::{join, join_context};
 pub use self::registry::ThreadBuilder;
 pub use self::scope::{in_place_scope, scope, Scope};
