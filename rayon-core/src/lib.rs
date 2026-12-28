@@ -286,6 +286,24 @@ where
         registry.wait_until_primed();
         Ok(())
     }
+
+    /// Initializes the global thread pool as [`build_global`] does, and
+    /// returns as soon as every thread has been handed to the
+    /// [`spawn_handler`], without waiting for one of them to run.
+    ///
+    /// A handler may hold a [`ThreadBuilder`] and run it whenever it chooses.
+    /// Until a thread runs, the pool's running threads take the work it would
+    /// have: a `join` or a scope on the thread that called this, when
+    /// [`use_current_thread`] made it part of the pool, runs there. Two things
+    /// wait for the threads: work handed in from outside the pool, which waits
+    /// for one of them, and a broadcast, which waits for all of them.
+    ///
+    /// [`build_global`]: Self::build_global
+    /// [`spawn_handler`]: Self::spawn_handler
+    /// [`use_current_thread`]: Self::use_current_thread
+    pub fn build_global_without_waiting(self) -> Result<(), ThreadPoolBuildError> {
+        registry::init_global_registry(self).map(|_| ())
+    }
 }
 
 impl ThreadPoolBuilder {
